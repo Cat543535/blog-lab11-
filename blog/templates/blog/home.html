@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Лабораторная 11</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px;}
+        .search-box { background: #f4f4f4; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .history { background: #eef; padding: 10px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ccf;}
+        .article { border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+        .meta { color: #555; font-size: 0.9em; }
+        .btn { padding: 5px 10px; background: #007bff; color: white; text-decoration: none; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Мой Блог</h1>
+        <div>
+            {% if user.is_authenticated %}
+                <span>Вы: <b>{{ user.username }}</b></span> |
+                <a href="{% url 'logout' %}">Выйти</a>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a> |
+                <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Поиск -->
+    <div class="search-box">
+        <form method="get">
+            <input type="text" name="q" placeholder="Поиск статей..." value="{{ query|default:'' }}" style="width: 70%; padding: 5px;">
+            <button type="submit" style="padding: 5px 15px;">Найти</button>
+            <a href="{% url 'home' %}">Сброс</a>
+        </form>
+    </div>
+
+    <!-- История(видна только авторизованным) -->
+    {% if user.is_authenticated and history %}
+        <div class="history">
+            <h4>Ваша история поиска:</h4>
+            <ul>
+                {% for item in history %}
+                    <li>"{{ item.query }}" <small>({{ item.created_at|date:"H:i" }})</small></li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <!-- Статьи -->
+    {% for article in articles %}
+        <div class="article">
+            <h3>{{ article.title }}</h3>
+            <p class="meta">Автор: {{ article.author }} | Группа: {{ article.group|default:"-" }} | {{ article.created_at|date:"d.m.Y" }}</p>
+            <p>{{ article.content }}</p>
+        </div>
+    {% empty %}
+        <p>Статей пока нет.</p>
+    {% endfor %}
+
+    <br>
+    <a href="/admin/">Панель администратора</a>
+</body>
+</html>
